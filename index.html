@@ -12,6 +12,15 @@
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
   <!-- FontAwesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    // 帳票調の深い緑(emeraldを置き換え)。既存のemeraldクラスもこの色になる
+    tailwind.config = { theme: { extend: { colors: { emerald: {
+      50:'#eef4f0',100:'#dde8e1',200:'#bcd1c5',300:'#8fb09f',400:'#5f8a73',500:'#3d6d56',
+      600:'#2c5a45',700:'#1f4a38',800:'#173d2e',900:'#10301f',950:'#0b231a' } } } } };
+  </script>
   <style>
     @media print {
       .no-print { display: none !important; }
@@ -27,57 +36,100 @@
     }
     .print-only { display: none; }
     
+    /* ===== 帳票方式テーマ (2026-12-02) =====
+       Tailwindクラスの上に重ねる見た目の層。対象は画面のシェルと各タブ。報告書プレビュー(#tab-report)は対象外 */
+    :root{--ink:#1b2420;--ink-2:#44524b;--form:#1f4a38;--form-d:#173d2e;--field:#f1f5f2;--rule:#b7c3bc;--rule-d:#7d8f86;--ground:#e8edea;--alert:#b3261e}
+    .app-body{font-family:"BIZ UDPGothic","Yu Gothic UI","Hiragino Sans","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:var(--ink);background:var(--ground)}
+    ::selection{background:#bcd8c8;color:var(--ink)}
+    *{scrollbar-color:#7d8f86 var(--ground)}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-xs{font-size:.9375rem;line-height:1.45}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-sm{font-size:1.0625rem;line-height:1.5}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-base{font-size:1.125rem}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-lg{font-size:1.3125rem}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-xl{font-size:1.5rem}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-2xl{font-size:1.875rem}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-3xl{font-size:2.25rem}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-\[11px\],:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-\[10px\],:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-\[9px\]{font-size:.875rem;line-height:1.4}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-slate-400{color:#5d6b64}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .text-slate-500{color:#4a5851}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .rounded-xl,:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .rounded-lg,:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .rounded-md,:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .rounded-2xl{border-radius:3px}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .shadow-sm,:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .shadow-md,:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .shadow-xs,:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .shadow-inner,:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) .shadow{box-shadow:none}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) :is(input,select,textarea){border-color:var(--rule-d);border-radius:2px;background-color:#fff;font-size:1.0625rem;min-height:2.6rem;color:var(--ink);font-variant-numeric:tabular-nums}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) input[readonly]{background-color:var(--field)}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) label.block{font-size:.9375rem;font-weight:700;color:var(--ink-2)}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) :is(input,select,textarea,button,a):focus-visible{outline:3px solid #2c7a5a;outline-offset:1px}
+    /* 見出し帯・様式 */
+    .form-sheet{background:#fff;border:1px solid var(--rule-d);border-radius:2px;overflow:hidden}
+    .form-head{background:var(--form);color:#fff;padding:.7rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+    .form-head h2{color:#fff;font-size:1.125rem;font-weight:700}
+    .form-head i{color:#c9dfd2}
+    .form-head span{background:transparent;color:#d9e8df;font-family:inherit;font-size:.9375rem}
+    /* 4つの数字(罫線表) */
+    .kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border:1px solid var(--rule-d)}
+    .kpi-cell{padding:1rem 1.25rem;border-right:1px solid var(--rule)}
+    .kpi-cell:last-child{border-right:0}
+    .kpi-cell > .text-xs:first-child{font-size:1rem;font-weight:700;color:var(--ink-2)}
+    .kpi-strip :is(#kpi-target-residents,#kpi-target-sales,#kpi-actual-sales,#kpi-sales-diff){font-size:2.25rem;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+    @media (max-width:1180px){.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-cell:nth-child(2n){border-right:0}.kpi-cell:nth-child(-n+2){border-bottom:1px solid var(--rule)}}
+    @media (max-width:560px){.kpi-strip{grid-template-columns:1fr}.kpi-cell{border-right:0;border-bottom:1px solid var(--rule)}}
+    /* ヘッダーとタブ */
+    .app-head{background:var(--form);color:#fff}
+    .head-meta{color:#d3e4da;margin-top:.15rem}
+    .head-ver{margin-left:.5rem;padding:0 .4rem;border:1px solid #7fa392;border-radius:2px;font-variant-numeric:tabular-nums}
+    .sync-pill{display:inline-flex;align-items:center;gap:.4rem;font-size:.9375rem;color:#d3e4da}
+    .sync-dot{width:.6rem;height:.6rem;border-radius:9999px;background:#7fd1a2}
+    .head-btn{display:inline-flex;align-items:center;gap:.4rem;font-size:1rem;font-weight:700;color:#fff;padding:.4rem .9rem;border:1px solid #7fa392;border-radius:3px}
+    .head-btn:hover{background:rgba(255,255,255,.1)}
+    .head-btn.tab-active{background:#fff;color:var(--form)}
+    .app-nav{background:var(--form-d);padding-top:.35rem;position:sticky;top:0;z-index:50}
+    .tab-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.25rem;font-size:1.0625rem;font-weight:700;color:#d3e4da;border-radius:3px 3px 0 0;white-space:nowrap}
+    .tab-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+    .tab-btn.tab-active{background:var(--ground);color:var(--form)}
+    /* ボタン: 塗りは「まとめて保存」だけ */
+    .btn-main,.btn-sub,.btn-ghost{display:inline-flex;align-items:center;gap:.5rem;border-radius:3px;font-weight:700;font-size:1rem;line-height:1.3;cursor:pointer}
+    .btn-main{background:var(--form);color:#fff;border:1px solid var(--form-d);padding:.65rem 1.4rem;font-size:1.0625rem}
+    .btn-main:hover{background:var(--form-d)}
+    .btn-sub{background:#fff;color:var(--form);border:2px solid var(--form);padding:.45rem 1rem}
+    .btn-sub:hover{background:#e3ede7}
+    .btn-ghost{background:#fff;color:var(--ink-2);border:1px solid var(--rule-d);padding:.5rem .9rem;font-weight:400}
+    .btn-ghost:hover{background:var(--field)}
+    .btn-split{display:inline-flex}
+    .btn-split > .btn-sub:first-child{border-right-width:1px;border-radius:3px 0 0 3px}
+    .btn-split > .btn-sub:last-child{border-left-width:1px;border-radius:0 3px 3px 0;padding:.45rem .8rem}
+
+    /* アクセントは緑1色: 橙・青の塗りボタンは枠線のボタンにそろえる */
+    :is(:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings),#tab-report) :is(.bg-amber-500,.bg-amber-600,.bg-blue-600,.bg-blue-700){background-color:#fff;color:var(--form);border:2px solid var(--form)}
+    :is(:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings),#tab-report) :is(.bg-amber-500,.bg-amber-600,.bg-blue-600,.bg-blue-700):hover{background-color:#e3ede7}
+    #tab-annual table button,#tab-annual table a{white-space:nowrap}
     /* プレゼン用スライドのアスペクト比16:9維持 */
     .aspect-16-9 {
       aspect-ratio: 16 / 9;
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans">
+<body class="min-h-screen flex flex-col app-body">
 
   <!-- ヘッダー -->
-  <header class="bg-emerald-800 text-white shadow-md no-print sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center space-x-3">
-        <div class="bg-emerald-700 p-2.5 rounded-lg shadow-inner">
-          <i class="fa-solid fa-hospital-user text-2xl text-emerald-200"></i>
-        </div>
-        <div>
-          <span class="text-xs tracking-wider font-semibold text-emerald-200 uppercase">未来group 施設運営システム</span>
-          <h1 class="text-lg sm:text-xl font-bold leading-tight">有料老人ホーム 月次報告＆年間予実管理</h1>
-          <p class="text-xs text-emerald-200">対象年度：令和8年6月 ～ 令和9年5月（定員40床） <span class="opacity-60">v2026.11.17-2</span></p>
-        </div>
+  <header class="app-head no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div>
+        <h1 class="text-2xl font-bold leading-tight">有料老人ホーム 月次報告＆年間予実管理</h1>
+        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-1</span></p>
       </div>
-
-      <!-- 右側：ステータス＆設定ボタン -->
-      <div class="flex items-center gap-2">
-        <span id="sync-status" class="text-xs px-2.5 py-1 rounded-full bg-emerald-900 border border-emerald-600 text-emerald-200 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> ローカル保存有効
-        </span>
-        <button onclick="switchTab('settings')" id="tab-btn-settings" class="text-xs bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 rounded-md border border-emerald-500 transition flex items-center gap-1">
-          <i class="fa-solid fa-gear"></i> 設定・保全
-        </button>
+      <div class="flex items-center gap-3">
+        <span id="sync-status" class="sync-pill"><span class="sync-dot"></span> ローカル保存有効</span>
+        <button onclick="switchTab('settings')" id="tab-btn-settings" class="head-btn"><i class="fa-solid fa-gear"></i> 設定・保全</button>
       </div>
     </div>
-
-    <!-- ナビゲーションバー -->
-    <nav class="bg-emerald-900/70 border-t border-emerald-700/60 px-4 sm:px-6">
-      <div class="max-w-7xl mx-auto flex space-x-1 sm:space-x-4 overflow-x-auto py-2">
-        <button onclick="switchTab('input')" id="tab-btn-input" class="tab-btn px-4 py-2 text-sm font-medium rounded-md transition flex items-center gap-2 text-white bg-emerald-700">
-          <i class="fa-solid fa-file-pen"></i> 月次報告入力
-        </button>
-        <button onclick="switchTab('report')" id="tab-btn-report" class="tab-btn px-4 py-2 text-sm font-medium rounded-md transition flex items-center gap-2 text-emerald-200 hover:text-white hover:bg-emerald-800">
-          <i class="fa-solid fa-file-lines"></i> 報告書プレビュー・印刷
-        </button>
-        <button onclick="switchTab('annual')" id="tab-btn-annual" class="tab-btn px-4 py-2 text-sm font-medium rounded-md transition flex items-center gap-2 text-emerald-200 hover:text-white hover:bg-emerald-800">
-          <i class="fa-solid fa-chart-line"></i> 年間予実ダッシュボード
-        </button>
-        <button onclick="switchTab('rooms')" id="tab-btn-rooms" class="tab-btn px-4 py-2 text-sm font-medium rounded-md transition flex items-center gap-2 text-emerald-200 hover:text-white hover:bg-emerald-800">
-          <i class="fa-solid fa-door-open"></i> 部屋図管理
-        </button>
-      </div>
-    </nav>
   </header>
+  <nav class="app-nav no-print">
+      <div class="max-w-7xl mx-auto flex gap-1 overflow-x-auto px-4 sm:px-6">
+        <button onclick="switchTab('input')" id="tab-btn-input" class="tab-btn tab-active"><i class="fa-solid fa-file-pen"></i> 月次報告入力</button>
+        <button onclick="switchTab('report')" id="tab-btn-report" class="tab-btn"><i class="fa-solid fa-file-lines"></i> 報告書プレビュー・印刷</button>
+        <button onclick="switchTab('annual')" id="tab-btn-annual" class="tab-btn"><i class="fa-solid fa-chart-line"></i> 年間予実ダッシュボード</button>
+        <button onclick="switchTab('rooms')" id="tab-btn-rooms" class="tab-btn"><i class="fa-solid fa-door-open"></i> 部屋図管理</button>
+      </div>
+  </nav>
 
   <!-- メインコンテンツ -->
   <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6">
@@ -102,7 +154,7 @@
           <span class="text-xs text-slate-500" id="report-month-hint"></span>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="saveReportMonth()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-2 rounded-lg shadow-sm transition flex items-center gap-2 text-sm">
+          <button type="button" onclick="saveReportMonth()" class="btn-main">
             <i class="fa-solid fa-floppy-disk"></i> この報告月をまとめて保存（実績＋中間）
           </button>
         </div>
@@ -130,50 +182,49 @@
             </select>
           </span>
           <span id="actual-section-month-label" class="text-sm font-bold text-emerald-800"></span>
-          <button type="button" onclick="copyFromPreviousMonth()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg border border-slate-300 transition flex items-center gap-1.5" title="前月の月末人数を今月の月初人数に引き継ぎます">
-            <i class="fa-solid fa-arrow-turn-down text-emerald-600"></i> 前月実績引継
+          <button type="button" onclick="copyFromPreviousMonth()" class="btn-ghost" title="前月の月末人数を今月の月初人数に引き継ぎます">
+            <i class="fa-solid fa-arrow-turn-down"></i> 前月実績引継
           </button>
-          
+
           <!-- 提出用スライドDLボタン ＆ Web全画面スライド起動 -->
           <div class="flex items-center gap-2 flex-wrap">
-            <!-- ★保存＆提出用ボタン群（白紙のGスライドボタンは撤去） -->
-            <button type="button" onclick="downloadCompletedPptx(currentSelectedMonth)" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-black px-4 py-2 rounded-lg shadow-sm transition flex items-center gap-2" title="GoogleドライブにアップロードすればGoogleスライドとしてそのまま提出・表示できるスライドファイル(.pptx)をダウンロード">
-              <i class="fa-solid fa-file-powerpoint text-sm text-emerald-200"></i>
+            <button type="button" onclick="downloadCompletedPptx(currentSelectedMonth)" class="btn-sub" title="GoogleドライブにアップロードすればGoogleスライドとしてそのまま提出・表示できるスライドファイル(.pptx)をダウンロード">
+              <i class="fa-solid fa-file-powerpoint"></i>
               <span>パワポ/Gスライド提出用DL (.pptx)</span>
             </button>
 
-            <button type="button" onclick="downloadCompletedHtml(currentSelectedMonth)" class="text-xs bg-blue-700 hover:bg-blue-800 text-white font-bold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5" title="映し出される完成スライドそのものをHTMLファイルとしてPCやGoogleドライブに保存">
-              <i class="fa-solid fa-file-code text-sm text-blue-200"></i>
+            <button type="button" onclick="downloadCompletedHtml(currentSelectedMonth)" class="btn-sub" title="映し出される完成スライドそのものをHTMLファイルとしてPCやGoogleドライブに保存">
+              <i class="fa-solid fa-file-code"></i>
               <span>スライドHTML保存</span>
             </button>
 
             <!-- 会議投影用: Web全画面スライド起動 & 設定 -->
-            <div class="inline-flex rounded-lg shadow-xs border border-amber-400 overflow-hidden bg-white">
-              <button type="button" onclick="launchCompletedSlide(currentSelectedMonth)" id="btn-main-slide-launch" class="text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold px-3.5 py-2 transition flex items-center gap-1.5" title="ワンクリックで当月データを全反映した完成スライド(全6枚)を新規タブで即座に立ち上げます">
-                <i class="fa-solid fa-display text-xs" id="icon-slide-launch-btn"></i>
+            <div class="btn-split">
+              <button type="button" onclick="launchCompletedSlide(currentSelectedMonth)" id="btn-main-slide-launch" class="btn-sub" title="ワンクリックで当月データを全反映した完成スライド(全6枚)を新規タブで即座に立ち上げます">
+                <i class="fa-solid fa-display" id="icon-slide-launch-btn"></i>
                 <span id="label-slide-launch-btn">完成スライド起動 (全6枚)</span>
               </button>
-              <button type="button" onclick="openSlideModal(currentSelectedMonth)" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 px-2.5 py-2 border-l border-amber-300 transition flex items-center gap-1" title="スライド設定・GAS連携">
-                <i class="fa-solid fa-gear text-slate-600"></i>
+              <button type="button" onclick="openSlideModal(currentSelectedMonth)" class="btn-sub" title="スライド設定・GAS連携" aria-label="スライド設定・GAS連携">
+                <i class="fa-solid fa-gear"></i>
               </button>
             </div>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
-          <button type="button" onclick="loadSampleMonthData()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-2 rounded-lg border border-slate-300 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i> サンプル値挿入
+          <button type="button" onclick="loadSampleMonthData()" class="btn-ghost">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> サンプル値挿入
           </button>
-          <button type="button" onclick="saveCurrentMonth()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg shadow-sm transition flex items-center gap-2 text-sm">
+          <button type="button" onclick="saveCurrentMonth()" class="btn-sub">
             <i class="fa-solid fa-floppy-disk"></i> この月を保存
           </button>
         </div>
       </div>
 
       <!-- 月次ハイライトKPIカード -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="kpi-strip">
         <!-- 目標入居者数 vs 実績 -->
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+        <div class="kpi-cell relative overflow-hidden">
           <div class="text-xs font-semibold text-slate-500">目標入居者数 (月末)</div>
           <div class="mt-1 flex items-baseline gap-2">
             <span id="kpi-target-residents" class="text-2xl font-bold text-slate-800">--</span>
@@ -189,7 +240,7 @@
         </div>
 
         <!-- 目標売上 -->
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="kpi-cell">
           <div class="text-xs font-semibold text-slate-500">目標売上 (月間計画)</div>
           <div class="mt-1 flex items-baseline gap-1">
             <span id="kpi-target-sales" class="text-2xl font-bold text-slate-800">--</span>
@@ -201,7 +252,7 @@
         </div>
 
         <!-- 実績売上 -->
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="kpi-cell">
           <div class="text-xs font-semibold text-slate-500">実績売上 (確定計上)</div>
           <div class="mt-1 flex items-baseline gap-1">
             <span id="kpi-actual-sales" class="text-2xl font-bold text-emerald-700">--</span>
@@ -214,7 +265,7 @@
         </div>
 
         <!-- 売上予実差異 -->
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="kpi-cell">
           <div class="text-xs font-semibold text-slate-500">売上予実差異（実績 - 目標）</div>
           <div class="mt-1 flex items-baseline gap-1">
             <span id="kpi-sales-diff" class="text-2xl font-bold">--</span>
@@ -231,8 +282,8 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
           <!-- 1. 入居者管理カード -->
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+          <div class="form-sheet">
+            <div class="form-head">
               <h2 class="font-bold text-slate-700 text-sm flex items-center gap-2">
                 <i class="fa-solid fa-users text-emerald-600"></i> 入居者動向・稼働状況
               </h2>
@@ -304,8 +355,8 @@
           </div>
 
           <!-- 2. 売上実績管理カード -->
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+          <div class="form-sheet">
+            <div class="form-head">
               <h2 class="font-bold text-slate-700 text-sm flex items-center gap-2">
                 <i class="fa-solid fa-yen-sign text-emerald-600"></i> 売上高・財務内訳
               </h2>
@@ -625,7 +676,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="form-sheet">
           <div class="bg-amber-50 border-b border-amber-200 px-5 py-3.5">
             <h2 class="font-bold text-amber-900 text-sm flex items-center gap-2">
               <i class="fa-solid fa-chart-simple text-amber-600"></i> 着地予想（見込み）
@@ -884,7 +935,7 @@
       </div>
 
       <!-- 全12ヶ月予実一覧テーブル（各月にGoogleスライドボタン装備） -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="form-sheet">
         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-bold text-slate-700 text-sm flex items-center gap-2">
@@ -956,7 +1007,7 @@
             <i class="fa-solid fa-shield-halved text-emerald-600"></i> データ保全 ＆ Google連携設定
           </h2>
           <p class="text-xs text-slate-500 mt-1">
-            管理者1人での運用を守るデータバックアップ、および**全4枚構成Googleスライド自動生成機能**を管理します。
+            管理者1人での運用を守るデータバックアップ、および全4枚構成Googleスライド自動生成機能を管理します。
           </p>
         </div>
 
@@ -985,7 +1036,7 @@
             <i class="fa-brands fa-google-drive text-emerald-600"></i> Google Apps Script (GAS) 連携設定
           </h3>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Googleスプレッドシートへの一括記録およびGoogle Drive上での**会議用5枚スライド自動生成**を行うためのWebアプリURLを設定します。
+            Googleスプレッドシートへの一括記録およびGoogle Drive上での会議用5枚スライド自動生成を行うためのWebアプリURLを設定します。
           </p>
 
           <div>
@@ -5092,13 +5143,15 @@
     // --------------------------------------------------
     function initCharts() {
       const ctxSales = document.getElementById("salesChart").getContext("2d");
+      Chart.defaults.font.size = 14;
+      Chart.defaults.color = "#44524b";
       salesChartInstance = new Chart(ctxSales, {
         type: "bar",
         data: {
           labels: [],
           datasets: [
-            { label: "実績売上 (円)", data: [], backgroundColor: "rgba(16, 185, 129, 0.8)", borderRadius: 4 },
-            { label: "目標売上 (円)", data: [], type: "line", borderColor: "#e11d48", borderWidth: 2, pointRadius: 3, fill: false }
+            { label: "実績売上 (円)", data: [], backgroundColor: "rgba(31, 74, 56, 0.85)", borderRadius: 2 },
+            { label: "目標売上 (円)", data: [], type: "line", borderColor: "#44524b", borderDash: [6, 4], borderWidth: 2, pointRadius: 3, fill: false }
           ]
         },
         options: {
@@ -5120,7 +5173,7 @@
           labels: [],
           datasets: [
             { label: "目標入居者数", data: [], borderColor: "#64748b", borderDash: [5, 5], borderWidth: 2, pointRadius: 3, fill: false },
-            { label: "実績在籍数", data: [], borderColor: "#059669", backgroundColor: "rgba(5, 150, 105, 0.1)", borderWidth: 3, pointRadius: 5, fill: true, tension: 0.2 }
+            { label: "実績在籍数", data: [], borderColor: "#1f4a38", backgroundColor: "rgba(31, 74, 56, 0.1)", borderWidth: 3, pointRadius: 5, fill: true, tension: 0.2 }
           ]
         },
         options: {
@@ -5207,8 +5260,7 @@
         const btn = document.getElementById("tab-btn-" + id);
         if (sec) sec.classList.add("hidden");
         if (btn) {
-          btn.classList.remove("bg-emerald-700", "text-white");
-          btn.classList.add("text-emerald-200");
+          btn.classList.remove("tab-active");
         }
       });
 
@@ -5216,8 +5268,7 @@
       const targetBtn = document.getElementById("tab-btn-" + tabId);
       if (targetSec) targetSec.classList.remove("hidden");
       if (targetBtn) {
-        targetBtn.classList.add("bg-emerald-700", "text-white");
-        targetBtn.classList.remove("text-emerald-200");
+        targetBtn.classList.add("tab-active");
       }
 
       if (tabId === "annual") {
