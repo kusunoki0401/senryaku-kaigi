@@ -120,7 +120,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
         <h1 class="text-2xl font-bold leading-tight">有料老人ホーム 月次報告＆年間予実管理</h1>
-        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-6</span></p>
+        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-7</span></p>
       </div>
       <div class="flex items-center gap-3">
         <span id="sync-status" class="sync-pill"><span class="sync-dot"></span> ローカル保存有効</span>
@@ -1975,8 +1975,8 @@
 
     function saveSeatUrl() {
       const input = document.getElementById("seat-url-input");
-      const v = (input ? input.value : "").trim();
-      if (v && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)) {
+      const v = (input ? input.value : "").trim().split(/[?#]/)[0].replace(/\/+$/, "");
+      if (v && !/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(v)) {
         showToast("座席表データのURLの形式が違います（https://script.google.com/macros/s/…/exec）", "warning");
         return;
       }
