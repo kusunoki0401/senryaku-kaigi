@@ -100,7 +100,13 @@
     /* アクセントは緑1色: 橙・青の塗りボタンは枠線のボタンにそろえる */
     :is(:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings),#tab-report) :is(.bg-amber-500,.bg-amber-600,.bg-blue-600,.bg-blue-700){background-color:#fff;color:var(--form);border:2px solid var(--form)}
     :is(:is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings),#tab-report) :is(.bg-amber-500,.bg-amber-600,.bg-blue-600,.bg-blue-700):hover{background-color:#e3ede7}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) :is(button,a):is(.bg-amber-700,.bg-amber-800,.bg-amber-600){background-color:#fff;color:var(--form);border:2px solid var(--form)}
+    :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) :is(button,a):is(.bg-amber-700,.bg-amber-800,.bg-amber-600) i{color:var(--form)}
     #tab-annual table button,#tab-annual table a{white-space:nowrap}
+    /* 部屋図: 横スクロールなしで一覧。広い画面は1行、狭い画面は折り返し */
+    .room-row{display:grid;gap:.4rem;grid-template-columns:repeat(auto-fill,minmax(6.25rem,1fr))}
+    @media (min-width:1100px){.room-row{grid-template-columns:repeat(var(--n),minmax(0,1fr))}}
+    .room-row input,.room-row select{min-height:2.2rem;padding-left:.15rem;padding-right:.15rem;font-size:.9375rem}
     /* プレゼン用スライドのアスペクト比16:9維持 */
     .aspect-16-9 {
       aspect-ratio: 16 / 9;
@@ -114,7 +120,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
         <h1 class="text-2xl font-bold leading-tight">有料老人ホーム 月次報告＆年間予実管理</h1>
-        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-1</span></p>
+        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-2</span></p>
       </div>
       <div class="flex items-center gap-3">
         <span id="sync-status" class="sync-pill"><span class="sync-dot"></span> ローカル保存有効</span>
@@ -124,7 +130,8 @@
   </header>
   <nav class="app-nav no-print">
       <div class="max-w-7xl mx-auto flex gap-1 overflow-x-auto px-4 sm:px-6">
-        <button onclick="switchTab('input')" id="tab-btn-input" class="tab-btn tab-active"><i class="fa-solid fa-file-pen"></i> 月次報告入力</button>
+        <button onclick="switchTab('input')" id="tab-btn-input" class="tab-btn tab-active"><i class="fa-solid fa-file-pen"></i> 月間入力</button>
+        <button onclick="switchTab('interim')" id="tab-btn-interim" class="tab-btn"><i class="fa-solid fa-forward"></i> 中間入力</button>
         <button onclick="switchTab('report')" id="tab-btn-report" class="tab-btn"><i class="fa-solid fa-file-lines"></i> 報告書プレビュー・印刷</button>
         <button onclick="switchTab('annual')" id="tab-btn-annual" class="tab-btn"><i class="fa-solid fa-chart-line"></i> 年間予実ダッシュボード</button>
         <button onclick="switchTab('rooms')" id="tab-btn-rooms" class="tab-btn"><i class="fa-solid fa-door-open"></i> 部屋図管理</button>
@@ -160,10 +167,10 @@
         </div>
       </div>
 
-      <!-- ① 前月の実績報告 -->
+      <!-- 月間(前月の実績報告) ビュー -->
+      <div id="input-view-actual" class="space-y-6">
       <div class="flex items-center gap-2 pt-2">
-        <span class="bg-emerald-700 text-white text-xs font-black px-3 py-1 rounded-full">①</span>
-        <h2 class="font-black text-slate-800 text-base">前月の実績報告</h2>
+        <h2 class="font-black text-slate-800 text-lg">月間報告：前月の実績</h2>
       </div>
 
       <!-- 報告月が最初の月など、前月実績の対象がない場合のプレースホルダー -->
@@ -642,11 +649,12 @@
         </div>
       </form>
       </div>
+      </div>
 
-      <!-- ② 中間報告（当月の進捗・来月への計画） -->
-      <div class="flex items-center gap-2 pt-4">
-        <span class="bg-amber-600 text-white text-xs font-black px-3 py-1 rounded-full">②</span>
-        <h2 class="font-black text-slate-800 text-base">中間報告（当月の進捗・来月への計画）</h2>
+      <!-- 中間報告 ビュー -->
+      <div id="input-view-interim" class="hidden space-y-6">
+      <div class="flex items-center gap-2 pt-2">
+        <h2 class="font-black text-slate-800 text-lg">中間報告：当月の進捗・来月への計画</h2>
       </div>
 
       <div id="tab-interim-embedded" class="space-y-6">
@@ -729,6 +737,7 @@
           </h3>
           <div id="interim-actions-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
+      </div>
       </div>
     </section>
 
@@ -984,10 +993,15 @@
     <!-- ================================================= -->
     <section id="tab-rooms" class="hidden space-y-6">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <h2 class="font-bold text-slate-700 text-sm flex items-center gap-2 mb-1">
-          <i class="fa-solid fa-door-open text-emerald-600"></i> 現在の部屋割り
-        </h2>
-        <p class="text-xs text-slate-500">入居者名を入力、状態（通常／新規入居／入院中）を選択してください。空室はそのまま空欄にしてください。編集内容は自動保存されます。この画面の内容は、報告を保存した時点でその月のスナップショットとして固定されます。</p>
+        <div class="flex items-center gap-3 flex-wrap mb-2">
+          <h2 class="font-bold text-slate-700 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-door-open text-emerald-600"></i> 部屋割り
+          </h2>
+          <label for="room-month-select" class="text-sm font-bold">報告月：</label>
+          <select id="room-month-select" onchange="onRoomMonthSelectChange()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold"></select>
+          <span id="room-month-note" class="text-xs text-slate-500"></span>
+        </div>
+        <p class="text-xs text-slate-500">入居者名を入力、状態（通常／新規入居／入院中）を選択してください。空室はそのまま空欄にしてください。月ごとに別々に残り、まだ保存していない月は前月の部屋割りをコピーして始まります。編集内容は自動で控えられ、「この報告月をまとめて保存」でその月の分として確定します。</p>
       </div>
       <div id="room-roster-2f"></div>
       <div id="room-roster-3f"></div>
@@ -1662,12 +1676,12 @@
 
     function buildRoomCardHtml(entry, idx) {
       if (entry.type === "facility") {
-        return `<div class="shrink-0 w-24 rounded-lg border p-2 text-center text-xs font-bold flex flex-col items-center justify-center min-h-[72px] ${roomCardColorClass(entry)}">
+        return `<div class="min-w-0 rounded-lg border p-2 text-center text-xs font-bold flex flex-col items-center justify-center min-h-[72px] ${roomCardColorClass(entry)}">
           <span>${escapeHtml(entry.label || "")}</span>
         </div>`;
       }
       const occupantVal = entry.occupant || "";
-      return `<div class="shrink-0 w-24 rounded-lg border p-2 flex flex-col gap-1 min-h-[72px] ${roomCardColorClass(entry)}">
+      return `<div class="min-w-0 rounded-lg border p-2 flex flex-col gap-1 min-h-[72px] ${roomCardColorClass(entry)}">
         <div class="text-xs font-black text-center">${escapeHtml(entry.room || "")}</div>
         <input type="text" value="${escapeHtml(occupantVal)}" placeholder="空室"
           class="w-full text-center text-xs rounded border border-slate-300 px-1 py-0.5 text-slate-800"
@@ -1685,11 +1699,11 @@
       const south = entries.filter(r => r.side === "南");
       return `<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
         <h3 class="font-black text-slate-700 text-base">${floor}</h3>
-        <div class="flex gap-2 overflow-x-auto pb-1">
+        <div class="room-row" style="--n:${north.length}">
           ${north.map(e => buildRoomCardHtml(e)).join("")}
         </div>
         <div class="text-center text-xs text-amber-700 bg-amber-50 border border-dashed border-amber-300 rounded py-1">← 廊下 (CORRIDOR) →</div>
-        <div class="flex gap-2 overflow-x-auto pb-1">
+        <div class="room-row" style="--n:${south.length}">
           ${south.map(e => buildRoomCardHtml(e)).join("")}
         </div>
       </div>`;
@@ -1711,6 +1725,9 @@
         entry.status = value;
       }
       saveRoomRoster();
+      roomPending[currentReportMonth] = snapshotRoomRoster();
+      saveRoomPending();
+      syncRoomMonthUi();
     }
 
     const ROOM_STATUS_BADGE = { new: "新規", hospitalized: "入院中" };
@@ -1808,6 +1825,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       loadStoredData();
       loadRoomRoster();
+      loadRoomPending();
       loadInterimStore();
       initMonthSelect();
       initReportMonthSelect();
@@ -1912,6 +1930,67 @@
     let currentInterimMonth = "2026-11";
     let currentReportMonth = "2026-11";
 
+    // ===== 部屋図は報告月ごと。未保存の月は前月の部屋図をコピーして始める =====
+    const ROOM_PENDING_KEY = "mirai_senior_home_room_pending_v1";
+    let roomPending = {}; // 保存前に編集した部屋図 { monthKey: roster }
+
+    function loadRoomPending() {
+      try { roomPending = JSON.parse(localStorage.getItem(ROOM_PENDING_KEY) || "{}") || {}; } catch (e) { roomPending = {}; }
+    }
+    function saveRoomPending() { saveLocal(ROOM_PENDING_KEY, roomPending); }
+
+    function findSavedRoomSnapshot(monthKey) {
+      const interim = interimStore[monthKey];
+      if (interim && Array.isArray(interim.roomSnapshot) && interim.roomSnapshot.length) return interim.roomSnapshot;
+      const prev = getPreviousMonthKey(monthKey);
+      const actual = prev && reportStore[prev];
+      if (actual && Array.isArray(actual.roomSnapshot) && actual.roomSnapshot.length) return actual.roomSnapshot;
+      return null;
+    }
+
+    function loadRoomRosterForMonth(monthKey) {
+      let src = roomPending[monthKey] || findSavedRoomSnapshot(monthKey);
+      let k = getPreviousMonthKey(monthKey);
+      while (!src && k) { // その月に無ければ、いちばん近い前の月からコピー
+        src = roomPending[k] || findSavedRoomSnapshot(k);
+        k = getPreviousMonthKey(k);
+      }
+      if (src) {
+        roomRoster = JSON.parse(JSON.stringify(src));
+        saveRoomRoster();
+      }
+      syncRoomMonthUi();
+      renderRoomRosterTab();
+    }
+
+    function syncRoomMonthUi() {
+      const sel = document.getElementById("room-month-select");
+      if (!sel) return;
+      if (!sel.options.length) {
+        TARGET_DATA.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.monthKey;
+          opt.textContent = item.label + "度報告";
+          sel.appendChild(opt);
+        });
+      }
+      sel.value = currentReportMonth;
+      const note = document.getElementById("room-month-note");
+      if (note) {
+        const saved = interimStore[currentReportMonth] && interimStore[currentReportMonth].roomSnapshot && interimStore[currentReportMonth].roomSnapshot.length;
+        const state = roomPending[currentReportMonth] ? "編集中（まだ保存していません）" : (saved ? "保存済み" : "前月の部屋図をコピーして開始（保存するとこの月の分として残ります）");
+        note.textContent = state;
+      }
+    }
+
+    function onRoomMonthSelectChange() {
+      const sel = document.getElementById("room-month-select");
+      const reportSel = document.getElementById("report-month-select");
+      if (!sel || !reportSel) return;
+      reportSel.value = sel.value;
+      onReportMonthChange();
+    }
+
     function initReportMonthSelect() {
       const select = document.getElementById("report-month-select");
       if (!select) return;
@@ -1928,6 +2007,7 @@
     function onReportMonthChange() {
       const select = document.getElementById("report-month-select");
       if (select) currentReportMonth = select.value;
+      loadRoomRosterForMonth(currentReportMonth);
 
       const hint = document.getElementById("report-month-hint");
       const prevKey = getPreviousMonthKey(currentReportMonth);
@@ -1969,6 +2049,7 @@
       const prevKey = getPreviousMonthKey(currentReportMonth);
       if (prevKey) await saveCurrentMonth();
       saveInterimForMonth(currentInterimMonth);
+      syncRoomMonthUi();
       showToast(prevKey ? "報告月（実績＋中間）をまとめて保存しました！" : "中間報告を保存しました！（この報告月には前月実績がありません）", "success");
     }
 
@@ -2116,6 +2197,7 @@
 
       interimStore[monthKey] = record;
       saveLocal(INTERIM_STORAGE_KEY, interimStore);
+      if (roomPending[monthKey]) { delete roomPending[monthKey]; saveRoomPending(); }
       if (typeof showToast === "function") showToast("中間報告を保存しました");
     }
 
@@ -5255,20 +5337,27 @@
     }
 
     function switchTab(tabId) {
+      // 「中間入力」は月次入力の画面(tab-input)の中身を中間報告に切り替えて表示する
+      const secId = tabId === "interim" ? "input" : tabId;
+      ["input", "interim", "report", "annual", "rooms", "settings"].forEach(id => {
+        const btn = document.getElementById("tab-btn-" + id);
+        if (btn) btn.classList.remove("tab-active");
+      });
       ["input", "report", "annual", "rooms", "settings"].forEach(id => {
         const sec = document.getElementById("tab-" + id);
-        const btn = document.getElementById("tab-btn-" + id);
         if (sec) sec.classList.add("hidden");
-        if (btn) {
-          btn.classList.remove("tab-active");
-        }
       });
 
-      const targetSec = document.getElementById("tab-" + tabId);
+      const targetSec = document.getElementById("tab-" + secId);
       const targetBtn = document.getElementById("tab-btn-" + tabId);
       if (targetSec) targetSec.classList.remove("hidden");
-      if (targetBtn) {
-        targetBtn.classList.add("tab-active");
+      if (targetBtn) targetBtn.classList.add("tab-active");
+
+      if (secId === "input") {
+        const va = document.getElementById("input-view-actual");
+        const vi = document.getElementById("input-view-interim");
+        if (va) va.classList.toggle("hidden", tabId === "interim");
+        if (vi) vi.classList.toggle("hidden", tabId !== "interim");
       }
 
       if (tabId === "annual") {
@@ -5276,6 +5365,7 @@
       } else if (tabId === "report") {
         updateReportPreview();
       } else if (tabId === "rooms") {
+        syncRoomMonthUi();
         renderRoomRosterTab();
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
