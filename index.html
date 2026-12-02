@@ -120,7 +120,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
         <h1 class="text-2xl font-bold leading-tight">有料老人ホーム 月次報告＆年間予実管理</h1>
-        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-3</span></p>
+        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-6</span></p>
       </div>
       <div class="flex items-center gap-3">
         <span id="sync-status" class="sync-pill"><span class="sync-dot"></span> ローカル保存有効</span>
@@ -347,17 +347,6 @@
                   <label class="block text-xs font-medium text-slate-600 mb-1">入居待機者数</label>
                   <input type="number" id="input-waitlist" min="0" oninput="recalculateInputs()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="例: 2">
                 </div>
-              </div>
-
-              <!-- 入居管理アプリ連携案内バナー -->
-              <div class="bg-emerald-50/80 border border-emerald-300 rounded-lg p-2.5 flex items-center justify-between text-xs text-emerald-900 mt-2">
-                <div class="flex items-center gap-2">
-                  <i class="fa-solid fa-clipboard-user text-emerald-700 text-sm"></i>
-                  <span>待機者台帳・空室状況は別管理アプリ「CareBridge」で管理中</span>
-                </div>
-                <a href="https://kusunoki0401.github.io/nyuukyokannri/" target="_blank" rel="noopener noreferrer" class="bg-white border border-emerald-300 text-emerald-800 px-2.5 py-1 rounded font-bold hover:bg-emerald-100 transition whitespace-nowrap shadow-xs">
-                  アプリを開く <i class="fa-solid fa-angle-right"></i>
-                </a>
               </div>
             </div>
           </div>
@@ -1002,6 +991,13 @@
           <select id="room-month-select" onchange="onRoomMonthSelectChange()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold"></select>
           <span id="room-month-note" class="text-xs text-slate-500"></span>
         </div>
+        <div class="flex items-center gap-2 flex-wrap mb-2">
+          <label for="seat-url-input" class="text-sm font-bold">座席表データのURL：</label>
+          <input type="url" id="seat-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm flex-1 min-w-[16rem]">
+          <button type="button" onclick="saveSeatUrl()" class="btn-ghost">URLを保存</button>
+          <button type="button" onclick="importResidentsFromSeat()" class="btn-sub"><i class="fa-solid fa-cloud-arrow-down"></i> 座席表から取り込む</button>
+        </div>
+        <p class="text-xs text-slate-500 mb-2">入居者名を座席表アプリのデータから部屋ごとに入れます。URLはこの端末にだけ保存され、公開ページには載りません。まだ保存していない月を開いたときは自動で取り込みます（保存済みの月は上書きしません）。</p>
         <p class="text-xs text-slate-500">入居者名を入力、状態（通常／新規入居／入院中）を選択してください。空室はそのまま空欄にしてください。月ごとに別々に残り、まだ保存していない月は前月の部屋割りをコピーして始まります。編集内容は自動で控えられ、「この報告月をまとめて保存」でその月の分として確定します。</p>
       </div>
       <div id="room-roster-2f"></div>
@@ -1940,31 +1936,103 @@
     }
     function saveRoomPending() { saveLocal(ROOM_PENDING_KEY, roomPending); }
 
+    function hasOccupants(roster) {
+      return Array.isArray(roster) && roster.some(r => r && r.type === "room" && r.occupant);
+    }
+
     function findSavedRoomSnapshot(monthKey) {
       const interim = interimStore[monthKey];
-      if (interim && Array.isArray(interim.roomSnapshot) && interim.roomSnapshot.length) return interim.roomSnapshot;
+      if (interim && hasOccupants(interim.roomSnapshot)) return interim.roomSnapshot;
       const prev = getPreviousMonthKey(monthKey);
       const actual = prev && reportStore[prev];
-      if (actual && Array.isArray(actual.roomSnapshot) && actual.roomSnapshot.length) return actual.roomSnapshot;
+      if (actual && hasOccupants(actual.roomSnapshot)) return actual.roomSnapshot;
       return null;
     }
 
     function loadRoomRosterForMonth(monthKey) {
-      let src = roomPending[monthKey] || findSavedRoomSnapshot(monthKey);
+      const usable = r => (hasOccupants(r) ? r : null);
+      let src = usable(roomPending[monthKey]) || findSavedRoomSnapshot(monthKey);
       let k = getPreviousMonthKey(monthKey);
       while (!src && k) { // その月に無ければ、いちばん近い前の月からコピー
-        src = roomPending[k] || findSavedRoomSnapshot(k);
+        src = usable(roomPending[k]) || findSavedRoomSnapshot(k);
         k = getPreviousMonthKey(k);
       }
+      // 入居者が入った部屋図が見つからないときは、いま編集している部屋図をそのまま使う(空で上書きしない)
       if (src) {
         roomRoster = JSON.parse(JSON.stringify(src));
         saveRoomRoster();
       }
       syncRoomMonthUi();
       renderRoomRosterTab();
+      // まだ保存も編集もしていない月は、座席表から最新の入居者を自動で取り込む
+      if (!roomPending[monthKey] && !findSavedRoomSnapshot(monthKey) && localStorage.getItem(SEAT_URL_KEY)) {
+        importResidentsFromSeat({ auto: true });
+      }
+    }
+
+    // ===== 座席表データから入居者を取り込む(URLはこの端末のlocalStorageだけ。公開ページには書かない) =====
+    const SEAT_URL_KEY = "mirai_senior_home_seat_data_url";
+
+    function saveSeatUrl() {
+      const input = document.getElementById("seat-url-input");
+      const v = (input ? input.value : "").trim();
+      if (v && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)) {
+        showToast("座席表データのURLの形式が違います（https://script.google.com/macros/s/…/exec）", "warning");
+        return;
+      }
+      if (v) localStorage.setItem(SEAT_URL_KEY, v); else localStorage.removeItem(SEAT_URL_KEY);
+      showToast(v ? "座席表データのURLを保存しました" : "座席表データのURLを消しました");
+    }
+
+    async function importResidentsFromSeat(opts) {
+      const auto = !!(opts && opts.auto);
+      const url = localStorage.getItem(SEAT_URL_KEY) || "";
+      if (!url) {
+        if (!auto) showToast("座席表データのURLを入れて「URLを保存」を押してください", "warning");
+        return false;
+      }
+      try {
+        const res = await fetch(url, { redirect: "follow" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const map = (await res.json()).roomMapData;
+        if (!map || typeof map !== "object") throw new Error("座席表データが空です");
+        const byRoom = {};
+        [2, 3].forEach(f => {
+          if (!map[f]) throw new Error("座席表データに" + f + "階がありません");
+          [].concat(map[f].northRooms || [], map[f].southRooms || []).forEach(r => {
+            const name = String((r && r.user) || "").replace(/\s+/g, " ").trim();
+            // 座席表で「空室」の印が付いた部屋は、名前が残っていても空室として扱う
+            if (name && !(r && r.vacant === true)) byRoom[f + "F|" + String(r.room)] = name;
+          });
+        });
+        // 空のデータで部屋図を全部空にしない
+        if (!Object.keys(byRoom).length) throw new Error("座席表データに入居者がいません");
+        let changed = 0;
+        roomRoster.forEach(e => {
+          if (e.type !== "room") return;
+          const name = byRoom[e.floor + "|" + e.room] || null;
+          if ((e.occupant || null) !== name) {
+            e.occupant = name;
+            if (!name) e.status = "normal";
+            changed++;
+          }
+        });
+        saveRoomRoster();
+        roomPending[currentReportMonth] = snapshotRoomRoster();
+        saveRoomPending();
+        syncRoomMonthUi();
+        renderRoomRosterTab();
+        showToast(auto ? "座席表から入居者を自動で取り込みました（" + changed + "部屋を更新）" : "座席表から取り込みました（" + changed + "部屋を更新）");
+        return true;
+      } catch (e) {
+        showToast("座席表からの取り込みに失敗しました（部屋図は変更していません）: " + (e && e.message ? e.message : e), "warning");
+        return false;
+      }
     }
 
     function syncRoomMonthUi() {
+      const seatInput = document.getElementById("seat-url-input");
+      if (seatInput && !seatInput.value) seatInput.value = localStorage.getItem(SEAT_URL_KEY) || "";
       const sel = document.getElementById("room-month-select");
       if (!sel) return;
       if (!sel.options.length) {
