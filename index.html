@@ -104,9 +104,9 @@
     :is(header.app-head,nav.app-nav,#tab-input,#tab-annual,#tab-rooms,#tab-settings) :is(button,a):is(.bg-amber-700,.bg-amber-800,.bg-amber-600) i{color:var(--form)}
     #tab-annual table button,#tab-annual table a{white-space:nowrap}
     /* 部屋図: 横スクロールなしで一覧。広い画面は1行、狭い画面は折り返し */
-    .room-row{display:grid;gap:.4rem;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr))}
-    @media (min-width:1100px){.room-row{grid-template-columns:repeat(8,minmax(0,1fr))}}
-    .room-row input,.room-row select{min-height:2.2rem;padding-left:.15rem;padding-right:.15rem;font-size:.875rem}
+    .room-row{display:grid;gap:.4rem;grid-template-columns:repeat(auto-fill,minmax(6.25rem,1fr))}
+    @media (min-width:1100px){.room-row{grid-template-columns:repeat(var(--n),minmax(0,1fr))}}
+    .room-row input,.room-row select{min-height:2.2rem;padding-left:.15rem;padding-right:.15rem;font-size:.8125rem}
     /* プレゼン用スライドのアスペクト比16:9維持 */
     .aspect-16-9 {
       aspect-ratio: 16 / 9;
@@ -120,7 +120,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
         <h1 class="text-2xl font-bold leading-tight">有料老人ホーム 月次報告＆年間予実管理</h1>
-        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-8</span></p>
+        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-10</span></p>
       </div>
       <div class="flex items-center gap-3">
         <span id="sync-status" class="sync-pill"><span class="sync-dot"></span> ローカル保存有効</span>
@@ -1722,15 +1722,30 @@
         entry.status = value;
       }
       saveRoomRoster();
-      roomPending[currentReportMonth] = snapshotRoomRoster();
+      commitRoomEdit();
+    }
+
+    // 部屋図の編集・取り込みを、この報告月の保存済みデータ(中間・前月実績)にも即反映する。スライド・報告書は保存済みデータを使うため
+    function commitRoomEdit() {
+      const snap = snapshotRoomRoster();
+      roomPending[currentReportMonth] = snap;
       saveRoomPending();
+      const prev = getPreviousMonthKey(currentReportMonth);
+      if (interimStore[currentReportMonth]) {
+        interimStore[currentReportMonth].roomSnapshot = snap;
+        saveLocal(INTERIM_STORAGE_KEY, interimStore);
+      }
+      if (prev && reportStore[prev]) {
+        reportStore[prev].roomSnapshot = snap;
+        saveLocal(STORAGE_KEY, reportStore);
+      }
       syncRoomMonthUi();
     }
 
     const ROOM_STATUS_BADGE = { new: "新規", hospitalized: "入院中" };
 
     function buildRoomMapHtml(roomSnapshot, floors = ["2F", "3F"]) {
-      const snapshot = roomSnapshot || [];
+      const snapshot = hasOccupants(roomSnapshot) ? roomSnapshot : snapshotRoomRoster();
       if (snapshot.length === 0) {
         return `<div class="text-sm text-slate-500 p-4 bg-slate-50 rounded-lg border border-slate-200">（部屋図データがありません）</div>`;
       }
@@ -1765,7 +1780,7 @@
     }
 
     function addRoomMapSlidesToPptx(pptx, roomSnapshot, slideNum = 6, totalSlides = 6) {
-      const snapshot = roomSnapshot || [];
+      const snapshot = hasOccupants(roomSnapshot) ? roomSnapshot : snapshotRoomRoster();
       const slide = pptx.addSlide();
       slide.background = { color: "F8FAFC" };
       slide.addText("部屋図（空室状況）", { x: 0.5, y: 0.25, w: 9, h: 0.35, fontSize: 16, bold: true, color: "065F46" });
@@ -2018,9 +2033,7 @@
           }
         });
         saveRoomRoster();
-        roomPending[currentReportMonth] = snapshotRoomRoster();
-        saveRoomPending();
-        syncRoomMonthUi();
+        commitRoomEdit();
         renderRoomRosterTab();
         showToast(auto ? "座席表から入居者を自動で取り込みました（" + changed + "部屋を更新）" : "座席表から取り込みました（" + changed + "部屋を更新）");
         return true;
