@@ -120,7 +120,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
         <h1 class="text-2xl font-bold leading-tight">有料老人ホーム 月次報告＆年間予実管理</h1>
-        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-2</span></p>
+        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-3</span></p>
       </div>
       <div class="flex items-center gap-3">
         <span id="sync-status" class="sync-pill"><span class="sync-dot"></span> ローカル保存有効</span>
@@ -159,6 +159,7 @@
             <!-- JSで動的生成 -->
           </select>
           <span class="text-xs text-slate-500" id="report-month-hint"></span>
+          <span id="meeting-dates" class="text-sm font-bold" style="color:var(--form)"></span>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="saveReportMonth()" class="btn-main">
@@ -2004,10 +2005,28 @@
       select.value = currentReportMonth;
     }
 
+    // 令和8年度 下期 戦略会議日程(2026-12〜2027-05)。月間は前日までに売上入力を完了する
+    const MEETING_DATES = {
+      "2026-12": { monthly: "12/7(月)", interim: "12/18(金)" },
+      "2027-01": { monthly: "1/8(金)", interim: "1/18(月)" },
+      "2027-02": { monthly: "2/5(金)", interim: "2/19(金)" },
+      "2027-03": { monthly: "3/5(金)", interim: "3/19(金)" },
+      "2027-04": { monthly: "4/5(月)", interim: "4/16(金)" },
+      "2027-05": { monthly: "5/7(金)", interim: "5/17(月)" }
+    };
+
+    function updateMeetingDates() {
+      const el = document.getElementById("meeting-dates");
+      if (!el) return;
+      const m = MEETING_DATES[currentReportMonth];
+      el.textContent = m ? `月間戦略会議 ${m.monthly} くすの木交流館 ／ 中間戦略会議 ${m.interim} ZOOM　※月間の前日までに売上入力を完了` : "";
+    }
+
     function onReportMonthChange() {
       const select = document.getElementById("report-month-select");
       if (select) currentReportMonth = select.value;
       loadRoomRosterForMonth(currentReportMonth);
+      updateMeetingDates();
 
       const hint = document.getElementById("report-month-hint");
       const prevKey = getPreviousMonthKey(currentReportMonth);
