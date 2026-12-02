@@ -120,7 +120,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
         <h1 class="text-2xl font-bold leading-tight">有料老人ホーム 月次報告＆年間予実管理</h1>
-        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-10</span></p>
+        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-11</span></p>
       </div>
       <div class="flex items-center gap-3">
         <span id="sync-status" class="sync-pill"><span class="sync-dot"></span> ローカル保存有効</span>
@@ -1744,6 +1744,12 @@
 
     const ROOM_STATUS_BADGE = { new: "新規", hospitalized: "入院中" };
 
+    // スライド・報告書には「名字＋様」で出す(姓名の間に空白があるときは姓だけ。空白がなければそのまま＋様)
+    function roomDisplayName(name) {
+      const n = String(name || "").trim();
+      return n ? n.split(/[\s　]+/)[0] + "様" : "空室";
+    }
+
     function buildRoomMapHtml(roomSnapshot, floors = ["2F", "3F"]) {
       const snapshot = hasOccupants(roomSnapshot) ? roomSnapshot : snapshotRoomRoster();
       if (snapshot.length === 0) {
@@ -1762,7 +1768,7 @@
         const badge = (e.occupant && ROOM_STATUS_BADGE[e.status]) ? `<div class="text-[8px] font-bold">${ROOM_STATUS_BADGE[e.status]}</div>` : "";
         return `<div class="shrink-0 w-16 rounded border p-1.5 text-center min-h-[48px] ${colorClass}">
           <div class="text-[10px] font-black">${escapeHtml(e.room || "")}</div>
-          <div class="text-[9px]">${escapeHtml(e.occupant || "空室")}</div>
+          <div class="text-[9px]">${escapeHtml(roomDisplayName(e.occupant))}</div>
           ${badge}
         </div>`;
       };
@@ -1803,7 +1809,7 @@
           }
           slide.addShape(pptx.ShapeType.roundRect, { x, y, w: cellW - 0.04, h: rowH, fill: { color: fillColor }, line: { color: "CBD5E1" }, rectRadius: 0.02 });
           const label = e.type === "facility" ? (e.label || "") : (e.room || "");
-          const sub = e.type === "facility" ? "" : (e.occupant || "空室");
+          const sub = e.type === "facility" ? "" : roomDisplayName(e.occupant);
           slide.addText(label, { x, y: y + 0.03, w: cellW - 0.04, h: rowH * 0.42, fontSize: 6, bold: true, align: "center", color: "1E293B" });
           slide.addText(sub, { x, y: y + rowH * 0.42, w: cellW - 0.04, h: rowH * 0.55, fontSize: 5.5, align: "center", color: "334155" });
         });
