@@ -120,7 +120,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
         <h1 class="text-2xl font-bold leading-tight">有料老人ホーム 月次報告＆年間予実管理</h1>
-        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-14</span></p>
+        <p class="text-xs head-meta">未来group 施設運営システム ／ 対象年度：令和8年6月 ～ 令和9年5月 ／ 定員40床 <span class="head-ver">v2026.12.02-15</span></p>
       </div>
       <div class="flex items-center gap-3">
         <span id="sync-status" class="sync-pill"><span class="sync-dot"></span> ローカル保存有効</span>
@@ -1953,7 +1953,13 @@
     const INTERIM_STORAGE_KEY = "mirai_senior_home_interim_v1";
     let interimStore = {};
     let currentInterimMonth = "2026-11";
-    let currentReportMonth = "2026-11";
+    // 起動時は今月を報告月にする(対象期間の外なら、いちばん近い端の月)
+    let currentReportMonth = (() => {
+      const d = new Date();
+      const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      const first = TARGET_DATA[0].monthKey, last = TARGET_DATA[TARGET_DATA.length - 1].monthKey;
+      return k < first ? first : k > last ? last : k;
+    })();
 
     // ===== 部屋図は報告月ごと。未保存の月は前月の部屋図をコピーして始める =====
     const ROOM_PENDING_KEY = "mirai_senior_home_room_pending_v1";
